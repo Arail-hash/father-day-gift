@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>给老爸的礼物</title>
+  <style>
+    /* ===== 基础重置与变量 ===== */
+    :root {
+      --color-primary: #3D5A80;
+      --color-secondary: #C2A87C;
+      --color-accent: #4A4E69;
+      --color-warm: #F2E9E4;
+      --color-highlight: #C75146;
+      --color-neutral: #8D99AE;
+      --color-cert-bg: #FFF8F0;
+      --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-stack);
+      background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-accent) 100%);
+      color: var(--color-warm);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== 通用样式 ===== */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .section {
+      opacity: 0;
+      transform: translateY(40px);
+      padding: 64px 24px;
+    }
+
+    .section.visible {
+      animation: sectionEnter 0.6s ease-out forwards;
+    }
+
+    /* ===== 板块 0：信封开场 ===== */
+    .envelope-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      z-index: 50;
+      background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-accent) 100%);
+      transition: opacity 0.6s ease-out;
+    }
+
+    .envelope-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope-wrapper {
+      width: 280px;
+      height: 180px;
+      position: relative;
+      transition: transform 0.8s ease-in-out;
+      background: var(--color-primary);
+      border-radius: 4px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      perspective: 800px;
+      transform-style: preserve-3d;
+      overflow: hidden;
+    }
+
+    .envelope-letter {
+      position: absolute;
+      bottom: 10%;
+      left: 10%;
+      width: 80%;
+      height: 80%;
+      background: var(--color-warm);
+      border-radius: 4px;
+      z-index: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-accent);
+      font-size: 14px;
+      padding: 12px;
+      text-align: center;
+      line-height: 1.6;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.4s ease-out, transform 0.5s ease-out;
+    }
+
+    .envelope-letter.open {
+      opacity: 1;
+      transform: translateY(0);
+      z-index: 5;
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 40%;
+      background: var(--color-primary);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      z-index: 1;
+    }
+
+    .envelope-left {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 50%;
+      height: 60%;
+      background: var(--color-primary);
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+      z-index: 2;
+    }
+
+    .envelope-right {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 50%;
+      height: 60%;
+      background: var(--color-primary);
+      clip-path: polygon(0 0, 100% 0, 100% 100%);
+      z-index: 2;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      width: 100%;
+      height: 50%;
+      background: var(--color-primary);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.6s ease-out;
+      z-index: 3;
+      backface-visibility: hidden;
+      filter: brightness(1.1);
+    }
+
+    .envelope-flap.open {
+      transform: rotateX(-180deg);
+    }
+
+    .envelope-seal {
+      position: absolute;
+      top: 35%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 24px;
+      height: 24px;
+      background: var(--color-highlight);
+      border-radius: 50%;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      transition: opacity 0.2s ease-out, transform 0.3s ease-out;
+    }
+
+    .envelope-seal.hidden {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+    }
+
+    .envelope-wrapper.slide-out {
+      transform: translateY(-120vh);
+      opacity: 0;
+    }
+
+    .open-btn {
+      min-width: 160px;
+      min-height: 48px;
+      padding: 12px 32px;
+      border-radius: 28px;
+      background: var(--color-secondary);
+      color: #FFFFFF;
+      border: none;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: background 0.2s ease-out, transform 0.2s ease-out;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      position: relative;
+      z-index: 100;
+    }
+
+    .open-btn:hover {
+      background: #B09464;
+      transform: scale(1.05);
+    }
+
+    .open-btn:active {
+      background: #9A8055;
+    }
+
+    .hint-text {
+      font-size: 14px;
+      color: var(--color-warm);
+      opacity: 0.7;
+      text-align: center;
+    }
+
+    .main-content {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .main-content.active {
+      animation: contentFadeIn 0.6s ease-out forwards;
+    }
+
+    .main-content.scrollable {
+      overflow-y: auto;
+    }
+
+    /* ===== 板块 1：时光走廊 ===== */
+    .time-corridor {
+      min-height: 100vh;
+      padding: 80px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--color-warm);
+      color: var(--color-accent);
+    }
+
+    .time-corridor h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--color-primary);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .time-corridor .divider {
+      width: 60px;
+      height: 2px;
+      background: var(--color-secondary);
+      margin: 0 auto 32px;
+    }
+
+    .time-corridor p {
+      max-width: 560px;
+      font-size: 16px;
+      line-height: 1.8;
+      color: var(--color-accent);
+      text-indent: 2em;
+      text-align: left;
+      margin-bottom: 48px;
+    }
+
+    .scroll-hint {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--color-neutral);
+      font-size: 13px;
+    }
+
+    .icon-arrow-down {
+      width: 32px;
+      height: 32px;
+      position: relative;
+      animation: bounceDown 1.5s ease-in-out infinite;
+    }
+
+    .icon-arrow-down::after {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      border-right: 3px solid var(--color-secondary);
+      border-bottom: 3px solid var(--color-secondary);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    /* ===== 板块 2：超能力图鉴 ===== */
+    .power-section {
+      background: var(--color-primary);
+      padding: 64px 24px;
+    }
+
+    .power-section h2 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--color-warm);
+      margin-bottom: 8px;
+    }
+
+    .power-section .subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: var(--color-neutral);
+      margin-bottom: 48px;
+    }
+
+    .card-grid {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .power-card {
+      perspective: 1000px;
+      width: 200px;
+      height: 280px;
+      cursor: pointer;
+    }
+
+    .power-card-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .power-card.flipped .power-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .power-card-front,
+    .power-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .power-card-front {
+      background: var(--color-accent);
+      color: var(--color-warm);
+    }
+
+    .power-card-back {
+      background: var(--color-warm);
+      color: var(--color-accent);
+      transform: rotateY(180deg);
+    }
+
+    .power-card-back .back-label {
+      font-size: 12px;
+      color: var(--color-neutral);
+      margin-bottom: 12px;
+    }
+
+    .power-card-back .back-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: 16px;
+    }
+
+    .power-card-back .back-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      text-align: center;
+      color: var(--color-accent);
+    }
+
+    .card-icon {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-icon svg {
+      width: 48px;
+      height: 48px;
+      fill: none;
+      stroke: var(--color-secondary);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* ===== 板块 3：刮刮乐 ===== */
+    .scratch-section {
+      background: var(--color-warm);
+      padding: 64px 24px;
+    }
+
+    .scratch-section h2 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--color-primary);
+      margin-bottom: 8px;
+    }
+
+    .scratch-section .subtitle {
+      text-align: center;
+      font-size: 16px;
+      color: var(--color-neutral);
+      margin-bottom: 48px;
+    }
+
+    .scratch-grid {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .scratch-area {
+      position: relative;
+      width: 200px;
+      height: 120px;
+      border-radius: 12px;
+      border: 2px solid var(--color-secondary);
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .scratch-prize {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-accent);
+      background: #FFFFFF;
+      padding: 12px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .scratch-prize.revealed {
+      animation: prizeReveal 0.3s ease-out;
+    }
+
+    .scratch-coating {
+      position: absolute;
+      inset: 0;
+      background: var(--color-neutral);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--color-warm);
+      z-index: 2;
+      transition: opacity 0.15s ease-out;
+    }
+
+    .scratch-coating.scratched {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scratch-complete-msg {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 16px;
+      color: var(--color-secondary);
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    }
+
+    .scratch-complete-msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ===== 板块 4：荣誉证书 ===== */
+    .certificate-section {
+      background: var(--color-primary);
+      padding: 80px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .certificate {
+      width: 560px;
+      max-width: 100%;
+      padding: 48px 56px;
+      background: var(--color-cert-bg);
+      border: 3px solid var(--color-secondary);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .certificate::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid var(--color-secondary);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .certificate-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--color-secondary);
+      z-index: 2;
+    }
+
+    .corner-tl { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+    .corner-tr { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+    .corner-br { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+    .certificate-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-highlight);
+      text-align: center;
+      letter-spacing: 4px;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .certificate-body {
+      font-size: 18px;
+      line-height: 2;
+      color: var(--color-accent);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .certificate-body .highlight-name {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: 2px;
+      margin: 16px 0;
+    }
+
+    .certificate-signature {
+      margin-top: 40px;
+      text-align: right;
+      font-size: 16px;
+      color: var(--color-accent);
+      position: relative;
+      z-index: 1;
+    }
+
+    .certificate-date {
+      margin-top: 12px;
+      text-align: right;
+      font-size: 16px;
+      color: var(--color-accent);
+      position: relative;
+      z-index: 1;
+    }
+
+    .year-clickable {
+      color: var(--color-highlight);
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      padding: 4px;
+    }
+
+    .seal-container {
+      position: absolute;
+      bottom: 60px;
+      right: 60px;
+      width: 100px;
+      height: 100px;
+      z-index: 10;
+    }
+
+    .seal {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      opacity: 0;
+    }
+
+    .seal.dropped {
+      animation: sealDrop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .seal-outer {
+      position: absolute;
+      inset: 0;
+      border: 4px solid var(--color-highlight);
+      border-radius: 50%;
+    }
+
+    .seal-inner {
+      position: absolute;
+      inset: 8px;
+      border: 2px solid var(--color-highlight);
+      border-radius: 50%;
+    }
+
+    .seal-star {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 36px;
+      height: 36px;
+      background: var(--color-highlight);
+      clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    }
+
+    .seal-text {
+      position: absolute;
+      inset: 0;
+    }
+
+    .seal-text span {
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform-origin: center 40px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--color-highlight);
+      letter-spacing: 1px;
+    }
+
+    .certificate.stamped {
+      animation: certificateShake 0.2s ease-out;
+    }
+
+    /* ===== 板块 5：结尾与彩蛋 ===== */
+    .ending-section {
+      min-height: 100vh;
+      padding: 80px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--color-warm);
+      color: var(--color-accent);
+    }
+
+    .ending-section h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-primary);
+      letter-spacing: 2px;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .ending-section .ending-text {
+      max-width: 480px;
+      font-size: 18px;
+      line-height: 1.8;
+      color: var(--color-accent);
+      margin-bottom: 16px;
+    }
+
+    .ending-hint {
+      margin-top: 32px;
+      font-size: 13px;
+      color: var(--color-neutral);
+    }
+
+    /* ===== 彩蛋按钮 ===== */
+    .easter-egg-btn {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--color-highlight);
+      color: var(--color-warm);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(199, 81, 70, 0.4);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+      animation: eggPulse 2s ease-in-out infinite;
+    }
+
+    .easter-egg-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 24px rgba(199, 81, 70, 0.5);
+    }
+
+    .icon-heart-btn {
+      width: 24px;
+      height: 24px;
+      position: relative;
+    }
+
+    .icon-heart-btn::before,
+    .icon-heart-btn::after {
+      content: '';
+      position: absolute;
+      width: 13px;
+      height: 20px;
+      background: currentColor;
+      border-radius: 13px 13px 0 0;
+    }
+
+    .icon-heart-btn::before {
+      left: 11px;
+      transform: rotate(-45deg);
+      transform-origin: 0 100%;
+    }
+
+    .icon-heart-btn::after {
+      left: 0;
+      transform: rotate(45deg);
+      transform-origin: 100% 100%;
+    }
+
+    /* ===== 弹窗与 Toast ===== */
+    .dialog-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 78, 105, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease-out;
+    }
+
+    .dialog-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dialog-box {
+      width: 320px;
+      max-width: 90vw;
+      padding: 32px;
+      background: var(--color-cert-bg);
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      transform: scale(0.9) translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .dialog-overlay.active .dialog-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .dialog-box h3 {
+      font-size: 22px;
+      color: var(--color-primary);
+      margin-bottom: 16px;
+    }
+
+    .dialog-box p {
+      font-size: 16px;
+      color: var(--color-accent);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .dialog-close-btn {
+      min-width: 100px;
+      min-height: 44px;
+      padding: 10px 24px;
+      background: var(--color-secondary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 24px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.2s ease-out;
+    }
+
+    .dialog-close-btn:hover {
+      background: #B09464;
+    }
+
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: var(--color-accent);
+      color: var(--color-warm);
+      padding: 16px 32px;
+      border-radius: 12px;
+      font-size: 16px;
+      line-height: 1.6;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+      max-width: 80vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* ===== 动画 Keyframes ===== */
+    @keyframes sectionEnter {
+      0% { opacity: 0; transform: translateY(40px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes contentFadeIn {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    @keyframes prizeReveal {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes sealDrop {
+      0% { transform: translateY(-300px) rotate(-30deg) scale(1.5); opacity: 0; }
+      60% { transform: translateY(10px) rotate(5deg) scale(0.95); opacity: 1; }
+      80% { transform: translateY(-5px) rotate(-2deg) scale(1.02); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes certificateShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    @keyframes eggPulse {
+      0%, 100% { box-shadow: 0 4px 16px rgba(199, 81, 70, 0.4); }
+      50% { box-shadow: 0 4px 24px rgba(199, 81, 70, 0.6); }
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 430px) {
+      :root { font-size: 15px; }
+
+      .envelope-wrapper {
+        width: 220px;
+        height: 140px;
+      }
+
+      .open-btn {
+        min-width: 140px;
+        padding: 10px 28px;
+        font-size: 16px;
+      }
+
+      .section { padding: 40px 16px; }
+
+      .container { max-width: 100%; padding: 0 16px; }
+
+      .time-corridor { padding: 60px 16px; }
+      .time-corridor h1 { font-size: 24px; }
+
+      .power-section h2 { font-size: 24px; }
+      .card-grid { flex-direction: column; align-items: center; gap: 20px; }
+      .power-card { width: 160px; height: 220px; }
+
+      .scratch-section h2 { font-size: 24px; }
+      .scratch-grid { flex-direction: column; align-items: center; gap: 16px; }
+      .scratch-area { width: 260px; height: 100px; }
+
+      .certificate { width: 100%; padding: 32px 24px; }
+      .certificate-title { font-size: 22px; }
+      .certificate-body { font-size: 15px; }
+      .seal-container { bottom: 40px; right: 30px; width: 80px; height: 80px; }
+      .seal-text span { top: 8px; transform-origin: center 32px; font-size: 9px; }
+      .seal-star { width: 28px; height: 28px; }
+
+      .ending-section h2 { font-size: 24px; }
+      .ending-section .ending-text { font-size: 16px; }
+    }
+
+    @media (max-width: 359px) {
+      :root { font-size: 14px; }
+      .open-btn { min-width: 120px; padding: 8px 20px; font-size: 15px; }
+      .power-card { width: 140px; height: 200px; }
+      .scratch-area { width: 240px; }
+    }
+
+    @media (min-width: 431px) and (max-width: 768px) {
+      .card-grid { gap: 20px; }
+      .certificate { width: 480px; }
+    }
+
+    @media (min-width: 769px) and (max-width: 1024px) {
+      .section { padding: 72px 40px; }
+      .certificate { width: 520px; }
+    }
+
+    @media (min-width: 1025px) {
+      .section { padding: 80px 40px; }
+      .container { max-width: 720px; }
+    }
+
+    /* ===== 无障碍 ===== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--color-secondary);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== 信封开场 ==================== -->
+  <div class="envelope-overlay" id="envelopeOverlay">
+    <div class="envelope-wrapper" id="envelope">
+      <div class="envelope-letter">
+        <!-- 可修改文案：信件预览文字 -->
+        有些话<br>想写下来<br>给你看
+      </div>
+      <div class="envelope-bottom"></div>
+      <div class="envelope-left"></div>
+      <div class="envelope-right"></div>
+      <div class="envelope-flap" id="envelopeFlap"></div>
+      <div class="envelope-seal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--color-warm)">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+    </div>
+    <div>
+      <!-- 可修改文案：拆开按钮 -->
+      <button class="open-btn" id="openBtn">拆开看看</button>
+      <p class="hint-text">
+        <!-- 可修改文案：底部提示文字 -->
+        给老爸的一份小礼物
+      </p>
+    </div>
+  </div>
+
+  <!-- ==================== 主内容 ==================== -->
+  <div class="main-content" id="mainContent">
+
+    <!-- 板块 1：时光走廊 -->
+    <section class="time-corridor section" id="section1">
+      <div class="container">
+        <!-- 可修改文案：主标题 -->
+        <h1>爸，父亲节快乐</h1>
+        <div class="divider"></div>
+        <!-- 可修改文案：开篇引导语 -->
+        <p>
+          老爸，天天开心，嘻嘻
+        </p>
+        <div class="scroll-hint">
+          <span>向下滑动</span>
+          <div class="icon-arrow-down"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块 2：老爸超能力图鉴 -->
+    <section class="power-section section" id="section2">
+      <div class="container">
+        <!-- 可修改文案：板块标题 -->
+        <h2>老爸超能力图鉴</h2>
+        <!-- 可修改文案：板块副标题 -->
+        <p class="subtitle">点击卡片，解锁隐藏技能</p>
+        <div class="card-grid">
+          <!-- 卡片 1 -->
+          <div class="power-card" data-card="1">
+            <div class="power-card-inner">
+              <div class="power-card-front">
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                  </svg>
+                </div>
+                <!-- 可修改文案：卡片1正面标题 -->
+                <span class="card-title">万物修理师</span>
+              </div>
+              <div class="power-card-back">
+                <span class="back-label">超能力揭秘</span>
+                <!-- 可修改文案：卡片1背面标题 -->
+                <span class="back-title">万物修理师</span>
+                <!-- 可修改文案：卡片1背面描述 -->
+                <p class="back-desc">
+                  嘻嘻
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- 卡片 2 -->
+          <div class="power-card" data-card="2">
+            <div class="power-card-inner">
+              <div class="power-card-front">
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                </div>
+                <!-- 可修改文案：卡片2正面标题 -->
+                <span class="card-title">做饭能手</span>
+              </div>
+              <div class="power-card-back">
+                <span class="back-label">超能力揭秘</span>
+                <!-- 可修改文案：卡片2背面标题 -->
+                <span class="back-title">做饭能手</span>
+                <!-- 可修改文案：卡片2背面描述 -->
+                <p class="back-desc">
+                  嘻嘻
+                </p>
+              </div>
+            </div>
+          </div>
+          <!-- 卡片 3 -->
+          <div class="power-card" data-card="3">
+            <div class="power-card-inner">
+              <div class="power-card-front">
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                    <line x1="8" y1="21" x2="16" y2="21"/>
+                    <line x1="12" y1="17" x2="12" y2="21"/>
+                  </svg>
+                </div>
+                <!-- 可修改文案：卡片3正面标题 -->
+                <span class="card-title">沉默转账人</span>
+              </div>
+              <div class="power-card-back">
+                <span class="back-label">超能力揭秘</span>
+                <!-- 可修改文案：卡片3背面标题 -->
+                <span class="back-title">沉默转账人</span>
+                <!-- 可修改文案：卡片3背面描述 -->
+                <p class="back-desc">
+                  嘻嘻
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块 3：时光刮刮乐 -->
+    <section class="scratch-section section" id="section3">
+      <div class="container">
+        <!-- 可修改文案：刮刮乐标题 -->
+        <h2>刮奖</h2>
+        <!-- 可修改文案：刮刮乐副标题 -->
+        <p class="subtitle">手指滑动，刮开涂层，看看藏在里面的话</p>
+        <div class="scratch-grid">
+          <div class="scratch-area" data-scratch="1">
+            <!-- 可修改文案：刮刮内容1 -->
+            <div class="scratch-prize">老爸，辛苦了</div>
+            <div class="scratch-coating">刮开看看</div>
+          </div>
+          <div class="scratch-area" data-scratch="2">
+            <!-- 可修改文案：刮刮内容2 -->
+            <div class="scratch-prize">老爸，天天开心</div>
+            <div class="scratch-coating">刮开看看</div>
+          </div>
+          <div class="scratch-area" data-scratch="3">
+            <!-- 可修改文案：刮刮内容3 -->
+            <div class="scratch-prize">老爸，父亲节快乐</div>
+            <div class="scratch-coating">刮开看看</div>
+          </div>
+        </div>
+        <!-- 可修改文案：全部刮开后的提示语 -->
+        <div class="scratch-complete-msg" id="scratchComplete">所有的奖都已经翻开啦</div>
+      </div>
+    </section>
+
+    <!-- 板块 4：最佳老爸荣誉证书 -->
+    <section class="certificate-section section" id="section4">
+      <div class="certificate" id="certificate">
+        <div class="certificate-corner corner-tl"></div>
+        <div class="certificate-corner corner-tr"></div>
+        <div class="certificate-corner corner-bl"></div>
+        <div class="certificate-corner corner-br"></div>
+        <!-- 可修改文案：证书标题 -->
+        <div class="certificate-title">荣誉证书</div>
+        <div class="certificate-body">
+          <!-- 可修改文案：证书正文开头 -->
+          兹授予本人父亲<br>
+          <!-- 可修改文案：荣誉称号 -->
+          <div class="highlight-name">"年度最佳老爸"</div>
+          <!-- 可修改文案：证书正文结尾 -->
+          荣誉称号。该同志数十年如一日，擅长在沉默中付出、在细节里守护，是本人成长路上最稳定的后台支撑。此证虽无公章，但绝对真心。
+        </div>
+        <div class="certificate-signature">
+          <!-- 可修改文案：签名 -->
+          颁证人：你的孩子
+        </div>
+        <div class="certificate-date">
+          <!-- 可修改文案：日期 -->
+          二〇<span class="year-clickable" id="yearClickable">二六</span>年六月二十一日
+        </div>
+        <div class="seal-container">
+          <div class="seal" id="seal">
+            <div class="seal-outer"></div>
+            <div class="seal-inner"></div>
+            <div class="seal-star"></div>
+            <div class="seal-text" id="sealText"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 板块 5：结尾与彩蛋 -->
+    <section class="ending-section section" id="section5">
+      <div class="container">
+        <!-- 可修改文案：结尾祝福语 -->
+        <h2>老爸，父亲节快乐</h2>
+        <p class="ending-hint">
+          <!-- 可修改文案：底部彩蛋提示 -->
+          点击右下角图标，有惊喜
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 彩蛋按钮 ==================== -->
+  <button class="easter-egg-btn" id="easterEggBtn" aria-label="惊喜彩蛋">
+    <div class="icon-heart-btn"></div>
+  </button>
+
+  <!-- ==================== 弹窗 ==================== -->
+  <div class="dialog-overlay" id="dialogOverlay">
+    <div class="dialog-box">
+      <!-- 可修改文案：弹窗标题 -->
+      <h3>爸爸的口头禅</h3>
+      <p id="dialogQuote"></p>
+      <button class="dialog-close-btn" id="dialogCloseBtn">知道了</button>
+    </div>
+  </div>
+
+  <!-- ==================== Toast ==================== -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== 信封动画控制 =====
+    const envelopeOverlay = document.getElementById('envelopeOverlay');
+    const envelope = document.getElementById('envelope');
+    const envelopeFlap = document.getElementById('envelopeFlap');
+    const envelopeSeal = document.querySelector('.envelope-seal');
+    const envelopeLetter = document.querySelector('.envelope-letter');
+    const openBtn = document.getElementById('openBtn');
+    const mainContent = document.getElementById('mainContent');
+
+    function openEnvelope() {
+      // 阶段 0：封印消失
+      envelopeSeal.classList.add('hidden');
+      // 阶段 1：翻盖翻开
+      setTimeout(() => {
+        envelopeFlap.classList.add('open');
+      }, 150);
+      // 阶段 2：信纸出现
+      setTimeout(() => {
+        envelopeLetter.classList.add('open');
+      }, 450);
+      // 阶段 3：信封滑出
+      setTimeout(() => {
+        envelope.classList.add('slide-out');
+      }, 900);
+      // 阶段 4：内容页淡入
+      setTimeout(() => {
+        envelopeOverlay.classList.add('hidden');
+        mainContent.classList.add('active');
+        document.body.style.overflow = 'auto';
+        // 触发第一个板块的入场动画
+        setTimeout(() => {
+          document.getElementById('section1').classList.add('visible');
+        }, 100);
+      }, 1200);
+    }
+
+    openBtn.addEventListener('click', openEnvelope);
+    openBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      openEnvelope();
+    }, { passive: false });
+
+    // ===== 卡片翻转 =====
+    const cards = document.querySelectorAll('.power-card');
+    let flippedCard = null;
+
+    cards.forEach(card => {
+      function flipCard() {
+        if (flippedCard && flippedCard !== card) {
+          flippedCard.classList.remove('flipped');
+        }
+        card.classList.toggle('flipped');
+        flippedCard = card.classList.contains('flipped') ? card : null;
+      }
+      card.addEventListener('click', flipCard);
+      card.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        flipCard();
+      }, { passive: false });
+    });
+
+    // ===== 刮刮乐 =====
+    const scratchAreas = document.querySelectorAll('.scratch-area');
+    let scratchedCount = 0;
+    const scratchCompleteMsg = document.getElementById('scratchComplete');
+
+    scratchAreas.forEach(area => {
+      const coating = area.querySelector('.scratch-coating');
+      const prize = area.querySelector('.scratch-prize');
+      let isScratched = false;
+
+      const handleScratch = (e) => {
+        if (isScratched) return;
+        e.preventDefault();
+
+        // 获取触摸/鼠标位置
+        const rect = area.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        // 检查是否在区域内
+        if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+          coating.classList.add('scratched');
+          if (!isScratched) {
+            isScratched = true;
+            scratchedCount++;
+            prize.classList.add('revealed');
+            // 检查是否全部刮开
+            if (scratchedCount >= 3) {
+              scratchCompleteMsg.classList.add('show');
+            }
+          }
+        }
+      };
+
+      // 触摸事件
+      area.addEventListener('touchstart', handleScratch, { passive: false });
+      area.addEventListener('touchmove', handleScratch, { passive: false });
+      // 鼠标事件
+      area.addEventListener('mousedown', (e) => {
+        handleScratch(e);
+        const onMouseMove = (ev) => handleScratch(ev);
+        const onMouseUp = () => {
+          document.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('mouseup', onMouseUp);
+        };
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+      });
+      // 简单点击也能刮开
+      area.addEventListener('click', handleScratch);
+    });
+
+    // ===== 证书盖章动画 =====
+    const certificate = document.getElementById('certificate');
+    const seal = document.getElementById('seal');
+    let sealTriggered = false;
+
+    // 生成环形文字
+    const sealText = document.getElementById('sealText');
+    // 可修改文案：印章环形文字
+    const sealChars = '最佳老爸';
+    const angleStep = 180 / (sealChars.length - 1);
+    sealChars.split('').forEach((char, i) => {
+      const span = document.createElement('span');
+      span.textContent = char;
+      span.style.transform = `translateX(-50%) rotate(${-90 + i * angleStep}deg)`;
+      sealText.appendChild(span);
+    });
+
+    const sealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5 && !sealTriggered) {
+          sealTriggered = true;
+          seal.classList.add('dropped');
+          certificate.classList.add('stamped');
+          sealObserver.disconnect();
+        }
+      });
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
+
+    sealObserver.observe(certificate);
+
+    // ===== 滚动入场动画 =====
+    const sections = document.querySelectorAll('.section');
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.2) {
+          entry.target.classList.add('visible');
+          sectionObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: [0, 0.1, 0.2, 0.5, 1] });
+
+    sections.forEach(section => {
+      sectionObserver.observe(section);
+    });
+
+    // ===== 彩蛋 1：年份点击 =====
+    const yearClickable = document.getElementById('yearClickable');
+    const toast = document.getElementById('toast');
+    let yearClickCount = 0;
+    let yearClickTimer = null;
+
+    function handleYearClick() {
+      yearClickCount++;
+
+      if (yearClickCount >= 3) {
+        // 可修改文案：彩蛋1提示语
+        showToast('感谢你来当我的爸爸，我很幸运。');
+        yearClickCount = 0;
+        if (yearClickTimer) clearTimeout(yearClickTimer);
+      } else {
+        if (yearClickTimer) clearTimeout(yearClickTimer);
+        yearClickTimer = setTimeout(() => {
+          yearClickCount = 0;
+        }, 2000);
+      }
+    }
+
+    yearClickable.addEventListener('click', handleYearClick);
+    yearClickable.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      handleYearClick();
+    }, { passive: false });
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // ===== 彩蛋 2：口头禅弹窗 =====
+    const easterEggBtn = document.getElementById('easterEggBtn');
+    const dialogOverlay = document.getElementById('dialogOverlay');
+    const dialogCloseBtn = document.getElementById('dialogCloseBtn');
+    const dialogQuote = document.getElementById('dialogQuote');
+
+    // 可修改文案：爸爸口头禅列表
+    const dadQuotes = [
+      '问你妈。',
+      '这有什么好吃的，我不爱吃，你吃。',
+      '钱够不够？别省着。'
+    ];
+
+    function openEasterEgg() {
+      const randomQuote = dadQuotes[Math.floor(Math.random() * dadQuotes.length)];
+      dialogQuote.textContent = randomQuote;
+      dialogOverlay.classList.add('active');
+    }
+
+    function closeDialog() {
+      dialogOverlay.classList.remove('active');
+    }
+
+    easterEggBtn.addEventListener('click', openEasterEgg);
+    easterEggBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      openEasterEgg();
+    }, { passive: false });
+
+    dialogCloseBtn.addEventListener('click', closeDialog);
+    dialogCloseBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      closeDialog();
+    }, { passive: false });
+
+    dialogOverlay.addEventListener('click', (e) => {
+      if (e.target === dialogOverlay) {
+        dialogOverlay.classList.remove('active');
+      }
+    });
+
+    // ===== 工具函数 =====
+    // 防止页面滚动穿透
+    document.body.style.overflow = 'hidden';
+  </script>
+</body>
+</html>
